@@ -1,6 +1,6 @@
 # MX Keys Fn-lock tray toggle. Left-click the tray icon to flip Fn-lock on the keyboard itself
 # (same as pressing Fn+Esc). Talks HID++ 2.0 directly over Bluetooth; no Logi Options+ needed.
-import hid, threading, time, sys, os, json, ctypes
+import hid, threading, time, sys, os, json, ctypes, webbrowser
 from ctypes import wintypes
 from PIL import Image, ImageDraw, ImageFont
 import pystray
@@ -170,6 +170,12 @@ def poller(icon):
 def toggle_auto(icon, item):
     cfg['auto'] = not cfg.get('auto', True); save_cfg()
 
+# "If this quietly fixed your workflow" links — opened on explicit menu click only.
+BMAC_URL = 'https://buymeacoffee.com/dmori.dev'
+VENMO_URL = 'https://venmo.com/u/dillanmori1'
+def open_bmac(icon, item): webbrowser.open(BMAC_URL)
+def open_venmo(icon, item): webbrowser.open(VENMO_URL)
+
 def main():
     import ctypes
     ctypes.windll.kernel32.CreateMutexW(None, False, 'Local\MXKeysFnToggle')
@@ -179,6 +185,10 @@ def main():
         Item('Toggle Fn-lock', toggle, default=True),
         Item('Auto: function keys in Excel', toggle_auto, checked=lambda item: cfg.get('auto', True)),
         Item('Refresh', refresh),
+        pystray.Menu.SEPARATOR,
+        Item('Buy me a coffee', open_bmac),
+        Item('Venmo', open_venmo),
+        pystray.Menu.SEPARATOR,
         Item('Quit', lambda i, _: i.stop())))
     def setup(i):
         i.visible = True
